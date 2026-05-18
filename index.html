@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>English Tutor</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#f7f4ef;--surface:#fff;--ink:#1a1814;--ink2:#5a5650;--ink3:#9a9590;--accent:#2a5a3b;--accent-light:#eef4f0;--accent2:#e8d5b0;--border:rgba(0,0,0,0.1);--red:#c0392b;--green:#27ae60;--orange:#e67e22;--blue:#2980b9;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+header{background:var(--accent);padding:.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:12px;}
+.logo{font-family:'Fraunces',serif;font-size:1.2rem;color:#fff;font-weight:300;}
+.logo span{font-style:italic;color:var(--accent2);}
+.header-right{display:flex;align-items:center;gap:10px;}
+.level-badge{background:var(--accent2);color:var(--accent);font-size:.68rem;font-weight:500;padding:4px 12px;border-radius:20px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;}
+.lang-toggle{display:flex;background:rgba(255,255,255,.15);border-radius:20px;padding:3px;gap:2px;}
+.lang-btn{border:none;background:transparent;color:rgba(255,255,255,.7);font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:500;padding:4px 10px;border-radius:16px;cursor:pointer;transition:all .2s;}
+.lang-btn.active{background:#fff;color:var(--accent);}
+
+.main{display:flex;flex:1;overflow:hidden;}
+.sidebar{width:190px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);padding:1rem 0;display:flex;flex-direction:column;gap:2px;}
+.sidebar-lbl{font-size:.62rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);padding:0 1rem .4rem;}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:.55rem 1rem;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;font-size:.82rem;color:var(--ink2);transition:all .15s;border-left:3px solid transparent;}
+.nav-btn:hover{background:var(--bg);color:var(--ink);}
+.nav-btn.active{background:var(--accent-light);color:var(--accent);border-left-color:var(--accent);font-weight:500;}
+.nav-btn i{font-size:16px;}
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.panel{display:none;flex:1;flex-direction:column;overflow-y:auto;padding:1.25rem;gap:1rem;}
+.panel.active{display:flex;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;}
+.card h2{font-family:'Fraunces',serif;font-weight:300;font-size:1.1rem;margin-bottom:.25rem;}
+.card .sub{font-size:.82rem;color:var(--ink2);margin-bottom:1rem;}
+
+.prog-wrap{background:var(--border);border-radius:4px;height:6px;overflow:hidden;margin:.35rem 0 .8rem;}
+.prog-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s;}
+
+/* LEVEL SELECTOR */
+.level-selector{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;}
+.lv-btn{padding:6px 14px;border:1.5px solid var(--border);border-radius:20px;background:var(--bg);font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;color:var(--ink2);cursor:pointer;transition:all .15s;}
+.lv-btn:hover{border-color:var(--accent);color:var(--accent);}
+.lv-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.lv-btn.locked{opacity:.4;cursor:not-allowed;}
+
+/* LEVEL COLORS */
+.lv-A1{--lc:#e8d5b0;--lt:#5a4200;}
+.lv-A2{--lc:#d4edda;--lt:#1a5c2a;}
+.lv-B1{--lc:#cce5ff;--lt:#0a3d6b;}
+.lv-B2{--lc:#e2d9f3;--lt:#4a2080;}
+.lv-C1{--lc:#ffd6d6;--lt:#7a1010;}
+.level-tag{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.7rem;font-weight:500;margin-bottom:.5rem;}
+
+.quiz-q{font-size:.9rem;font-weight:500;margin-bottom:.75rem;line-height:1.5;}
+.options{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem;}
+.opt-btn{padding:.6rem .9rem;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-family:'DM Sans',sans-serif;font-size:.85rem;color:var(--ink);cursor:pointer;text-align:left;transition:all .15s;}
+.opt-btn:hover:not(:disabled){background:var(--accent-light);border-color:var(--accent);}
+.opt-btn.correct{background:#eef7f1;border-color:var(--green);color:#1a5c2a;}
+.opt-btn.wrong{background:#fdf0f0;border-color:var(--red);color:#7a1010;}
+.opt-btn.reveal{background:#eef7f1;border-color:var(--green);color:#1a5c2a;}
+.opt-btn:disabled{cursor:default;}
+.feedback-box{padding:.7rem .9rem;border-radius:8px;font-size:.83rem;line-height:1.6;margin-bottom:.75rem;}
+.feedback-box.ok{background:#eef7f1;color:#1e6b3a;border-left:3px solid var(--green);}
+.feedback-box.err{background:#fdf0f0;color:#922b21;border-left:3px solid var(--red);}
+.feedback-box.info{background:var(--accent-light);color:var(--accent);border-left:3px solid var(--accent);}
+.feedback-box.warn{background:#fef5ec;color:#7d4e00;border-left:3px solid var(--orange);}
+
+.fill-input{width:100%;padding:.6rem .9rem;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;color:var(--ink);background:var(--bg);outline:none;transition:border-color .15s;margin-bottom:.75rem;}
+.fill-input:focus{border-color:var(--accent);}
+.fill-input.correct{border-color:var(--green);background:#eef7f1;}
+.fill-input.wrong{border-color:var(--red);background:#fdf0f0;}
+
+.btn{padding:.6rem 1.1rem;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .15s;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{opacity:.88;}
+.btn-secondary{background:var(--bg);border:1px solid var(--border);color:var(--ink2);}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+
+.vocab-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem;}
+.vocab-card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.75rem 1rem;cursor:pointer;transition:all .2s;}
+.vocab-card:hover{border-color:var(--accent);background:var(--accent-light);}
+.vocab-card.flipped{background:var(--accent);color:#fff;border-color:var(--accent);}
+.vocab-word{font-size:.95rem;font-weight:500;}
+.vocab-phon{font-size:.75rem;color:var(--ink3);margin:.1rem 0;}
+.vocab-card.flipped .vocab-phon{color:rgba(255,255,255,.7);}
+.vocab-def{font-size:.8rem;color:var(--ink2);margin-top:.4rem;}
+.vocab-card.flipped .vocab-def{color:rgba(255,255,255,.9);}
+.vocab-ex{font-size:.78rem;color:var(--ink3);font-style:italic;margin-top:.3rem;}
+.vocab-card.flipped .vocab-ex{color:rgba(255,255,255,.65);}
+
+.scenario-box{background:var(--accent-light);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:.8rem 1rem;font-size:.85rem;color:var(--accent);margin-bottom:1rem;line-height:1.6;}
+.textarea-field{width:100%;padding:.7rem .9rem;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.85rem;color:var(--ink);background:var(--bg);outline:none;resize:vertical;min-height:80px;margin-bottom:.75rem;}
+.textarea-field:focus{border-color:var(--accent);}
+.model-answer{background:#f0f4ff;border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:.8rem 1rem;font-size:.83rem;color:#1a3a6b;margin-top:.5rem;line-height:1.6;}
+
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1rem;}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.8rem 1rem;text-align:center;}
+.stat-num{font-family:'Fraunces',serif;font-size:1.6rem;font-weight:300;color:var(--accent);}
+.stat-lbl{font-size:.72rem;color:var(--ink3);margin-top:2px;}
+
+.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.topic-btn{padding:.6rem .75rem;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-family:'DM Sans',sans-serif;font-size:.8rem;color:var(--ink2);cursor:pointer;text-align:left;transition:all .15s;display:flex;align-items:center;gap:8px;}
+.topic-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);}
+.topic-btn i{font-size:15px;flex-shrink:0;}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:1rem;}
+.chip{padding:5px 13px;border:1px solid var(--border);border-radius:20px;background:var(--bg);font-family:'DM Sans',sans-serif;font-size:.78rem;color:var(--ink2);}
+
+.q-counter{font-size:.75rem;color:var(--ink3);margin-bottom:.5rem;}
+.xp-bar-wrap{background:var(--border);border-radius:4px;height:8px;overflow:hidden;margin:.35rem 0;}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),#4a9b6a);border-radius:4px;transition:width .5s;}
+.xp-label{font-size:.72rem;color:var(--ink3);display:flex;justify-content:space-between;margin-bottom:.75rem;}
+
+.unlock-banner{background:linear-gradient(135deg,#2a5a3b,#4a9b6a);color:#fff;border-radius:12px;padding:1rem 1.25rem;text-align:center;margin-bottom:1rem;}
+.unlock-banner .big{font-family:'Fraunces',serif;font-size:2rem;font-weight:300;}
+.unlock-banner p{font-size:.85rem;opacity:.9;margin-top:.25rem;}
+
+@media(max-width:600px){
+  .sidebar{width:52px;}
+  .sidebar-lbl,.nav-btn span{display:none;}
+  .nav-btn{justify-content:center;padding:.6rem;}
+  .vocab-grid,.topic-grid{grid-template-columns:1fr;}
+  .stat-row{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">English <span>Tutor</span></div>
+  <div class="header-right">
+    <div class="level-badge" id="level-badge" title="Click to change level">—</div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btn-es">ES</button>
+      <button class="lang-btn" id="btn-en">EN</button>
+    </div>
+  </div>
+</header>
+<div class="main">
+  <nav class="sidebar">
+    <div class="sidebar-lbl" id="lbl-menu">Menú</div>
+    <button class="nav-btn active" id="tab-home"><i class="ti ti-home"></i><span id="lbl-home">Inicio</span></button>
+    <button class="nav-btn" id="tab-grammar"><i class="ti ti-pencil"></i><span id="lbl-grammar">Gramática</span></button>
+    <button class="nav-btn" id="tab-vocab"><i class="ti ti-book"></i><span id="lbl-vocab">Vocabulario</span></button>
+    <button class="nav-btn" id="tab-speaking"><i class="ti ti-microphone"></i><span id="lbl-speaking">Speaking</span></button>
+    <button class="nav-btn" id="tab-test"><i class="ti ti-clipboard-check"></i><span id="lbl-test">Test</span></button>
+    <button class="nav-btn" id="tab-progress"><i class="ti ti-chart-bar"></i><span id="lbl-progress">Progreso</span></button>
+  </nav>
+  <div class="content">
+
+    <!-- HOME -->
+    <div class="panel active" id="panel-home">
+      <div class="card">
+        <h2 id="home-title">¡Bienvenida!</h2>
+        <p class="sub" id="home-sub">Hacé el test de nivel para empezar. Los ejercicios se adaptan automáticamente a tu nivel.</p>
+        <div id="home-level-info" style="margin-bottom:1rem;"></div>
+        <div class="topic-grid" id="home-grid"></div>
+      </div>
+    </div>
+
+    <!-- GRAMMAR -->
+    <div class="panel" id="panel-grammar">
+      <div id="grammar-menu">
+        <div class="card">
+          <h2 id="grammar-title">Gramática</h2>
+          <p class="sub" id="grammar-sub">Elige un tema:</p>
+          <div class="topic-grid" id="grammar-topic-grid"></div>
+        </div>
+      </div>
+      <div id="grammar-lesson" style="display:none;"></div>
+    </div>
+
+    <!-- VOCAB -->
+    <div class="panel" id="panel-vocab">
+      <div id="vocab-menu">
+        <div class="card">
+          <h2 id="vocab-title">Vocabulario</h2>
+          <p class="sub" id="vocab-sub">Elige una categoría:</p>
+          <div class="topic-grid" id="vocab-topic-grid"></div>
+        </div>
+      </div>
+      <div id="vocab-lesson" style="display:none;"></div>
+    </div>
+
+    <!-- SPEAKING -->
+    <div class="panel" id="panel-speaking">
+      <div id="speaking-menu">
+        <div class="card">
+          <h2 id="speaking-title">Speaking</h2>
+          <p class="sub" id="speaking-sub">Elige una situación:</p>
+          <div class="topic-grid" id="speaking-topic-grid"></div>
+        </div>
+      </div>
+      <div id="speaking-lesson" style="display:none;"></div>
+    </div>
+
+    <!-- TEST -->
+    <div class="panel" id="panel-test">
+      <div id="test-container"></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="panel" id="panel-progress">
+      <div class="unlock-banner" id="level-banner">
+        <div class="big" id="banner-level">—</div>
+        <p id="banner-desc">Hacé el test para conocer tu nivel</p>
+      </div>
+      <div class="card">
+        <h2 id="prog-xp-title">Experiencia</h2>
+        <div class="xp-label"><span id="xp-cur">0 XP</span><span id="xp-next">100 XP para subir</span></div>
+        <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num" id="st-ex">0</div><div class="stat-lbl" id="lbl-st-ex">Ejercicios</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-ok">0</div><div class="stat-lbl" id="lbl-st-ok">Correctos</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-pct">0%</div><div class="stat-lbl" id="lbl-st-pct">Precisión</div></div>
+      </div>
+      <div class="card">
+        <h2 id="prog-title">Tu Progreso</h2>
+        <div id="prog-detail" style="font-size:.82rem;color:var(--ink2);margin-top:.5rem;"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ═══════════════════════ LEVELS ═══════════════════════ */
+var LEVELS = ['A1','A2','B1','B2','C1'];
+var LEVEL_XP = {A1:0, A2:100, B1:250, B2:450, C1:700};
+var LEVEL_NAMES = {
+  es:{A1:'Principiante',A2:'Básico',B1:'Intermedio',B2:'Avanzado-Intermedio',C1:'Avanzado'},
+  en:{A1:'Beginner',A2:'Elementary',B1:'Intermediate',B2:'Upper-Intermediate',C1:'Advanced'}
+};
+
+/* ═══════════════════════ CONTENT ═══════════════════════ */
+var GRAMMAR = [
+  {
+    id:'verb-tenses', icon:'ti-clock',
+    es:{name:'Tiempos Verbales'}, en:{name:'Verb Tenses'},
+    levels:{
+      A1:{
+        es:{explain:'El <strong>presente simple</strong> se usa para rutinas y hábitos.<br><br>✦ I/You/We/They + verbo: <em>I work</em><br>✦ He/She/It + verbo+s: <em>She works</em>'},
+        en:{explain:'The <strong>present simple</strong> is used for routines and habits.<br><br>✦ I/You/We/They + verb: <em>I work</em><br>✦ He/She/It + verb+s: <em>She works</em>'},
+        exercises:[
+          {type:'mcq',q:'She ___ to school every day.',opts:['go','goes','is going','gone'],ans:1,
+            es:{ok:'✓ Correcto. He/she/it → goes.',err:'✗ Con she usamos goes (verbo + s).'},
+            en:{ok:'✓ Correct! She/he/it → goes.',err:'✗ With she we use goes (verb + s).'}},
+          {type:'mcq',q:'They ___ in a big house.',opts:['lives','live','is living','lived'],ans:1,
+            es:{ok:'✓ Correcto. They → live (sin s).',err:'✗ Con they usamos el verbo sin cambios: live.'},
+            en:{ok:'✓ Correct! They → live (no s).',err:'✗ With they, use the base verb: live.'}},
+          {type:'fill',q:'My dog ___ (bark) a lot.',ans:'barks',
+            es:{ok:'✓ Perfecto. My dog = he/she/it → barks.',err:'✗ My dog = he/she/it → barks (+ s).'},
+            en:{ok:'✓ Perfect! My dog = he/she/it → barks.',err:'✗ My dog = he/she/it → barks (add s).'}}
+        ]
+      },
+      A2:{
+        es:{explain:'El <strong>pasado simple</strong> para acciones terminadas.<br><br>Regular: verbo + <strong>ed</strong> → <em>worked, played</em><br>Irregular: go→<em>went</em>, have→<em>had</em>, see→<em>saw</em><br><br>Negativo: didn\'t + verbo base → <em>I didn\'t go</em>'},
+        en:{explain:'The <strong>past simple</strong> for finished actions.<br><br>Regular: verb + <strong>ed</strong> → <em>worked, played</em><br>Irregular: go→<em>went</em>, have→<em>had</em>, see→<em>saw</em><br><br>Negative: didn\'t + base verb → <em>I didn\'t go</em>'},
+        exercises:[
+          {type:'mcq',q:'Yesterday I ___ a great movie.',opts:['see','sees','saw','have seen'],ans:2,
+            es:{ok:'✓ Correcto. See es irregular → saw.',err:'✗ See es irregular. Pasado = saw.'},
+            en:{ok:'✓ Correct! See is irregular → saw.',err:'✗ See is irregular. Past = saw.'}},
+          {type:'fill',q:'She ___ (not/go) to the party last night.',ans:"didn't go",alts:['did not go'],
+            es:{ok:'✓ Perfecto. Negativo: didn\'t + verbo base.',err:'✗ Negativo pasado: didn\'t go.'},
+            en:{ok:'✓ Perfect! Negative: didn\'t + base verb.',err:"✗ Past negative: didn't go."}},
+          {type:'mcq',q:'They ___ soccer last Sunday.',opts:['play','plays','played','are playing'],ans:2,
+            es:{ok:'✓ Correcto. Pasado regular: play → played.',err:'✗ Pasado regular: play → played (+ed).'},
+            en:{ok:'✓ Correct! Regular past: play → played.',err:'✗ Regular past: play → played (+ed).'}}
+        ]
+      },
+      B1:{
+        es:{explain:'El <strong>Present Perfect</strong> conecta pasado y presente.<br><br>Estructura: <strong>have/has + participio</strong><br><br>Usos:<br>• Experiencias: <em>I have been to Paris.</em><br>• Acciones recientes: <em>She has just arrived.</em><br>• Palabras clave: ever, never, already, yet, since, for'},
+        en:{explain:'The <strong>Present Perfect</strong> connects past to present.<br><br>Structure: <strong>have/has + past participle</strong><br><br>Uses:<br>• Experiences: <em>I have been to Paris.</em><br>• Recent actions: <em>She has just arrived.</em><br>• Key words: ever, never, already, yet, since, for'},
+        exercises:[
+          {type:'mcq',q:'I ___ never ___ sushi.',opts:['have/eaten','has/eaten','have/ate','did/eat'],ans:0,
+            es:{ok:'✓ Correcto. I → have + participio (eaten).',err:'✗ I → have + participio: have eaten.'},
+            en:{ok:'✓ Correct! I → have + past participle (eaten).',err:'✗ I → have + past participle: have eaten.'}},
+          {type:'fill',q:'She ___ (already/finish) her homework.',ans:'has already finished',alts:['has finished already'],
+            es:{ok:'✓ Perfecto. She → has already finished.',err:'✗ She → has + participio: has already finished.'},
+            en:{ok:'✓ Perfect! She → has already finished.',err:'✗ She → has + past participle: has already finished.'}},
+          {type:'mcq',q:'They ___ here ___ 2018.',opts:['live/since','have lived/since','have lived/for','lived/since'],ans:1,
+            es:{ok:'✓ Correcto. Since + punto en el tiempo.',err:'✗ Present Perfect + since + año: have lived since 2018.'},
+            en:{ok:'✓ Correct! Since + point in time.',err:'✗ Present Perfect + since + year: have lived since 2018.'}}
+        ]
+      },
+      B2:{
+        es:{explain:'Contraste <strong>Past Simple vs Present Perfect</strong>:<br><br>• Past Simple: tiempo específico → <em>I saw her yesterday.</em><br>• Present Perfect: sin tiempo específico → <em>I have seen that movie.</em><br><br>Past Perfect: acción anterior a otra en el pasado.<br>• <em>She had left when I arrived.</em>'},
+        en:{explain:'<strong>Past Simple vs Present Perfect</strong>:<br><br>• Past Simple: specific time → <em>I saw her yesterday.</em><br>• Present Perfect: no specific time → <em>I have seen that movie.</em><br><br>Past Perfect: action before another past action.<br>• <em>She had left when I arrived.</em>'},
+        exercises:[
+          {type:'mcq',q:'I ___ him three times this week.',opts:['saw','have seen','had seen','see'],ans:1,
+            es:{ok:'✓ Correcto. "This week" (no terminó) → Present Perfect.',err:'✗ "This week" no ha terminado → Present Perfect: have seen.'},
+            en:{ok:'✓ Correct! "This week" (not finished) → Present Perfect.',err:'✗ "This week" hasn\'t ended → Present Perfect: have seen.'}},
+          {type:'fill',q:'By the time she arrived, they ___ (already/leave).',ans:'had already left',alts:['had left already'],
+            es:{ok:'✓ Perfecto. Acción anterior en el pasado → Past Perfect: had left.',err:'✗ Acción anterior al pasado → Past Perfect: had already left.'},
+            en:{ok:'✓ Perfect! Action before a past point → Past Perfect: had already left.',err:'✗ Action before a past point → Past Perfect: had already left.'}},
+          {type:'mcq',q:'"Did you eat?" vs "Have you eaten?" — Which asks about a specific past time?',opts:['Did you eat?','Have you eaten?','Both','Neither'],ans:0,
+            es:{ok:'✓ Correcto. "Did" → tiempo específico. "Have" → experiencia general.',err:'✗ "Did you eat?" refiere a un momento específico. "Have you eaten?" es más general.'},
+            en:{ok:'✓ Correct! "Did" → specific time. "Have" → general experience.',err:'✗ "Did you eat?" refers to a specific time. "Have you eaten?" is more general.'}}
+        ]
+      },
+      C1:{
+        es:{explain:'Tiempos avanzados:<br><br>• <strong>Future Perfect</strong>: <em>By Friday, I will have finished.</em><br>• <strong>Future Continuous</strong>: <em>This time tomorrow, I\'ll be flying.</em><br>• <strong>Mixed Conditionals</strong>: mezcla de tiempos en condicionales.<br>  <em>If I had studied harder, I would be a doctor now.</em>'},
+        en:{explain:'Advanced tenses:<br><br>• <strong>Future Perfect</strong>: <em>By Friday, I will have finished.</em><br>• <strong>Future Continuous</strong>: <em>This time tomorrow, I\'ll be flying.</em><br>• <strong>Mixed Conditionals</strong>: mix of tenses in conditionals.<br>  <em>If I had studied harder, I would be a doctor now.</em>'},
+        exercises:[
+          {type:'mcq',q:'By next year, she ___ her degree.',opts:['will finish','will have finished','is finishing','would finish'],ans:1,
+            es:{ok:'✓ Correcto. Future Perfect: will have + participio.',err:'✗ "By next year" indica Future Perfect: will have finished.'},
+            en:{ok:'✓ Correct! Future Perfect: will have + past participle.',err:'✗ "By next year" signals Future Perfect: will have finished.'}},
+          {type:'fill',q:'If he ___ (study) law, he would be a lawyer now. (mixed conditional)',ans:'had studied',
+            es:{ok:'✓ Perfecto. Mixed conditional: if + Past Perfect → would + base verb.',err:'✗ Mixed conditional: If + Past Perfect (had studied) → would be now.'},
+            en:{ok:'✓ Perfect! Mixed conditional: if + Past Perfect → would + base verb.',err:'✗ Mixed conditional: If + Past Perfect (had studied) → would be now.'}},
+          {type:'mcq',q:'This time next week, I ___ on a beach in Brazil.',opts:["'ll be lying","'ll lie",'would be lying','lie'],ans:0,
+            es:{ok:'✓ Correcto. Future Continuous: will be + -ing para acción en progreso en el futuro.',err:"✗ Future Continuous: will be lying (acción en progreso en momento futuro específico)."},
+            en:{ok:'✓ Correct! Future Continuous: will be + -ing for an action in progress at a future moment.',err:'✗ Future Continuous: will be lying (action in progress at a specific future moment).'}}
+        ]
+      }
+    }
+  },
+  {
+    id:'conditionals', icon:'ti-git-branch',
+    es:{name:'Condicionales'}, en:{name:'Conditionals'},
+    levels:{
+      A1:{
+        es:{explain:'<strong>Condicional tipo 0</strong> — verdades generales.<br><br>If + presente, presente<br><br>Ejemplos:<br>• If you heat water, it <strong>boils</strong>.<br>• If I am tired, I <strong>sleep</strong>.'},
+        en:{explain:'<strong>Zero Conditional</strong> — general truths.<br><br>If + present, present<br><br>Examples:<br>• If you heat water, it <strong>boils</strong>.<br>• If I am tired, I <strong>sleep</strong>.'},
+        exercises:[
+          {type:'mcq',q:'If you ___ water to 100°C, it boils.',opts:['heated','heat','will heat','would heat'],ans:1,
+            es:{ok:'✓ Correcto. Tipo 0: If + presente → presente.',err:'✗ Tipo 0 (verdad general): If + presente → presente: heat.'},
+            en:{ok:'✓ Correct! Zero conditional: If + present → present.',err:'✗ Zero conditional (general truth): If + present → present: heat.'}},
+          {type:'fill',q:'If it rains, the ground ___ (get) wet.',ans:'gets',
+            es:{ok:'✓ Perfecto. Tipo 0: presente en ambas partes.',err:'✗ Tipo 0: If + presente → presente: gets.'},
+            en:{ok:'✓ Perfect! Zero conditional: present in both parts.',err:'✗ Zero conditional: If + present → present: gets.'}},
+          {type:'mcq',q:'If you ___ me, I help you.',opts:['ask','asked','will ask','would ask'],ans:0,
+            es:{ok:'✓ Correcto. Tipo 0: If + presente → presente.',err:'✗ Tipo 0: ambas partes en presente: ask.'},
+            en:{ok:'✓ Correct! Zero conditional: both parts in present tense.',err:'✗ Zero conditional: both parts present tense: ask.'}}
+        ]
+      },
+      A2:{
+        es:{explain:'<strong>Condicional tipo 1</strong> — situaciones posibles/reales.<br><br>If + presente, <strong>will</strong> + verbo<br><br>Ejemplos:<br>• If it rains, I <strong>will</strong> stay home.<br>• If she studies, she <strong>will</strong> pass.'},
+        en:{explain:'<strong>First Conditional</strong> — possible/real situations.<br><br>If + present, <strong>will</strong> + verb<br><br>Examples:<br>• If it rains, I <strong>will</strong> stay home.<br>• If she studies, she <strong>will</strong> pass.'},
+        exercises:[
+          {type:'mcq',q:'If I ___ time, I will help you.',opts:['have','had','will have','would have'],ans:0,
+            es:{ok:'✓ Correcto. Tipo 1: If + presente.',err:'✗ Tipo 1: If + presente (have), will + verbo.'},
+            en:{ok:'✓ Correct! Type 1: If + present.',err:'✗ Type 1: If + present (have), will + verb.'}},
+          {type:'fill',q:'If you eat too much, you ___ (feel) sick.',ans:'will feel',alts:["'ll feel"],
+            es:{ok:'✓ Perfecto. Tipo 1: will feel.',err:'✗ Tipo 1: If + presente → will + verbo: will feel.'},
+            en:{ok:'✓ Perfect! Type 1: will feel.',err:'✗ Type 1: If + present → will + verb: will feel.'}},
+          {type:'mcq',q:'If she ___ hard, she will get the job.',opts:['tries','tried','will try','would try'],ans:0,
+            es:{ok:'✓ Correcto. Tipo 1: If + presente → will.',err:'✗ Tipo 1: If + presente (tries) → will get.'},
+            en:{ok:'✓ Correct! Type 1: If + present → will.',err:'✗ Type 1: If + present (tries) → will get.'}}
+        ]
+      },
+      B1:{
+        es:{explain:'<strong>Condicional tipo 2</strong> — situaciones hipotéticas/irreales.<br><br>If + pasado simple, <strong>would</strong> + verbo<br><br>Ejemplos:<br>• If I <strong>had</strong> money, I <strong>would travel</strong>.<br>• If she <strong>were</strong> taller, she <strong>would play</strong> basketball.<br><br>⚠️ Usamos <em>were</em> (no was) con I/he/she en inglés formal.'},
+        en:{explain:'<strong>Second Conditional</strong> — hypothetical/unreal situations.<br><br>If + past simple, <strong>would</strong> + verb<br><br>Examples:<br>• If I <strong>had</strong> money, I <strong>would travel</strong>.<br>• If she <strong>were</strong> taller, she <strong>would play</strong> basketball.<br><br>⚠️ Use <em>were</em> (not was) with I/he/she in formal English.'},
+        exercises:[
+          {type:'mcq',q:'If I ___ rich, I would travel the world.',opts:['am','were','will be','have been'],ans:1,
+            es:{ok:'✓ Correcto. Tipo 2: If + were/past.',err:'✗ Tipo 2: If + were/pasado → would.'},
+            en:{ok:'✓ Correct! Type 2: If + were/past.',err:'✗ Type 2: If + were/past → would.'}},
+          {type:'fill',q:'If she ___ (know) the answer, she would tell us.',ans:'knew',
+            es:{ok:'✓ Perfecto. Tipo 2: If + pasado simple (knew).',err:'✗ Tipo 2: If + pasado simple: knew.'},
+            en:{ok:'✓ Perfect! Type 2: If + past simple (knew).',err:'✗ Type 2: If + past simple: knew.'}},
+          {type:'mcq',q:'What ___ you do if you won the lottery?',opts:['do','will','would','did'],ans:2,
+            es:{ok:'✓ Correcto. Tipo 2: would + verbo base.',err:'✗ Tipo 2 hipotético: would do.'},
+            en:{ok:'✓ Correct! Type 2: would + base verb.',err:'✗ Hypothetical Type 2: would do.'}}
+        ]
+      },
+      B2:{
+        es:{explain:'<strong>Condicional tipo 3</strong> — situaciones imposibles (en el pasado).<br><br>If + <strong>Past Perfect</strong>, would have + participio<br><br>Ejemplos:<br>• If I <strong>had studied</strong>, I <strong>would have passed</strong>.<br>• If she <strong>hadn\'t left</strong>, we <strong>would have met</strong> her.'},
+        en:{explain:'<strong>Third Conditional</strong> — impossible situations (in the past).<br><br>If + <strong>Past Perfect</strong>, would have + past participle<br><br>Examples:<br>• If I <strong>had studied</strong>, I <strong>would have passed</strong>.<br>• If she <strong>hadn\'t left</strong>, we <strong>would have met</strong> her.'},
+        exercises:[
+          {type:'mcq',q:'If I ___ harder, I would have passed.',opts:['study','studied','had studied','have studied'],ans:2,
+            es:{ok:'✓ Correcto. Tipo 3: If + Past Perfect.',err:'✗ Tipo 3: If + Past Perfect (had studied) → would have passed.'},
+            en:{ok:'✓ Correct! Type 3: If + Past Perfect.',err:'✗ Type 3: If + Past Perfect (had studied) → would have passed.'}},
+          {type:'fill',q:'If she had told me, I ___ (help) her.',ans:'would have helped',alts:["would've helped"],
+            es:{ok:'✓ Perfecto. Tipo 3: would have + participio.',err:'✗ Tipo 3: would have helped.'},
+            en:{ok:'✓ Perfect! Type 3: would have + past participle.',err:'✗ Type 3: would have helped.'}},
+          {type:'mcq',q:'We ___ the flight if we had left earlier.',opts:['caught','would catch','would have caught','had caught'],ans:2,
+            es:{ok:'✓ Correcto. Tipo 3: would have caught.',err:'✗ Tipo 3 resultado: would have caught.'},
+            en:{ok:'✓ Correct! Type 3 result: would have caught.',err:'✗ Type 3 result: would have caught.'}}
+        ]
+      },
+      C1:{
+        es:{explain:'<strong>Condicionales mixtos</strong> — mezcla de tiempos.<br><br>Pasado→Presente: If + Past Perfect, would + verbo base<br><em>If I had studied law, I would be a lawyer now.</em><br><br>Presente→Pasado: If + Past Simple, would have + participio<br><em>If I were braver, I would have spoken up.</em><br><br>También: <strong>Inversión condicional</strong> (sin if)<br><em>Had I known → Were she here → Should you need</em>'},
+        en:{explain:'<strong>Mixed Conditionals</strong> — mixing tenses.<br><br>Past→Present: If + Past Perfect, would + base verb<br><em>If I had studied law, I would be a lawyer now.</em><br><br>Present→Past: If + Past Simple, would have + participle<br><em>If I were braver, I would have spoken up.</em><br><br>Also: <strong>Conditional inversion</strong> (without if)<br><em>Had I known → Were she here → Should you need</em>'},
+        exercises:[
+          {type:'mcq',q:'If he had taken the job, he ___ rich now.',opts:['would be','would have been','will be','had been'],ans:0,
+            es:{ok:'✓ Correcto. Mixto pasado→presente: would be now.',err:'✗ Mixto: pasado (had taken) → presente (would be now).'},
+            en:{ok:'✓ Correct! Mixed past→present: would be now.',err:'✗ Mixed: past (had taken) → present result (would be now).'}},
+          {type:'fill',q:'___ I known about the problem, I would have fixed it. (inversion)',ans:'Had',
+            es:{ok:'✓ Perfecto. Inversión: Had I known = If I had known.',err:'✗ Inversión condicional: Had I known... (= If I had known).'},
+            en:{ok:'✓ Perfect! Inversion: Had I known = If I had known.',err:'✗ Conditional inversion: Had I known... (= If I had known).'}},
+          {type:'mcq',q:'___ you need any assistance, please call us.',opts:['Would','Should','Had','Were'],ans:1,
+            es:{ok:'✓ Correcto. Should you need = If you should need (formal).',err:'✗ Inversión formal: Should you need = If you need (uso formal/escrito).'},
+            en:{ok:'✓ Correct! Should you need = If you should need (formal).',err:'✗ Formal inversion: Should you need = If you need (formal/written use).'}}
+        ]
+      }
+    }
+  },
+  {
+    id:'modal-verbs', icon:'ti-adjustments',
+    es:{name:'Verbos Modales'}, en:{name:'Modal Verbs'},
+    levels:{
+      A1:{
+        es:{explain:'Los modales más básicos:<br><br>• <strong>can</strong> → habilidad: <em>I can swim.</em><br>• <strong>can\'t</strong> → incapacidad: <em>I can\'t fly.</em><br>• <strong>must</strong> → obligación: <em>You must stop.</em><br><br>Regla: modal + verbo base (sin to)'},
+        en:{explain:'The most basic modals:<br><br>• <strong>can</strong> → ability: <em>I can swim.</em><br>• <strong>can\'t</strong> → inability: <em>I can\'t fly.</em><br>• <strong>must</strong> → obligation: <em>You must stop.</em><br><br>Rule: modal + base verb (no \'to\')'},
+        exercises:[
+          {type:'mcq',q:'She ___ speak three languages.',opts:['can','cans','is can','to can'],ans:0,
+            es:{ok:'✓ Correcto. Can + verbo base.',err:'✗ Can no cambia y va seguido del verbo base: can speak.'},
+            en:{ok:'✓ Correct! Can + base verb.',err:'✗ Can never changes and is followed by a base verb: can speak.'}},
+          {type:'mcq',q:'You ___ stop at a red light.',opts:['can','must','should maybe','to must'],ans:1,
+            es:{ok:'✓ Correcto. Must = obligación fuerte.',err:'✗ Must = obligación obligatoria: You must stop.'},
+            en:{ok:'✓ Correct! Must = strong obligation.',err:'✗ Must = mandatory obligation: You must stop.'}},
+          {type:'fill',q:'I ___ (not/can) drive. I don\'t have a license.',ans:"can't",alts:['cannot','can not'],
+            es:{ok:"✓ Perfecto. Can't = incapacidad.",err:"✗ Incapacidad: can't (cannot) drive."},
+            en:{ok:"✓ Perfect! Can't = inability.",err:"✗ Inability: can't (cannot) drive."}}
+        ]
+      },
+      A2:{
+        es:{explain:'Más modales esenciales:<br><br>• <strong>should</strong> → consejo: <em>You should rest.</em><br>• <strong>could</strong> → habilidad pasada / petición: <em>Could you help me?</em><br>• <strong>would</strong> → cortesía: <em>Would you like coffee?</em><br>• <strong>may</strong> → permiso: <em>May I come in?</em>'},
+        en:{explain:'More essential modals:<br><br>• <strong>should</strong> → advice: <em>You should rest.</em><br>• <strong>could</strong> → past ability / request: <em>Could you help me?</em><br>• <strong>would</strong> → politeness: <em>Would you like coffee?</em><br>• <strong>may</strong> → permission: <em>May I come in?</em>'},
+        exercises:[
+          {type:'mcq',q:'You ___ eat more vegetables. It\'s healthy.',opts:['must','should','might','can'],ans:1,
+            es:{ok:'✓ Correcto. Should = consejo.',err:'✗ Should = consejo/recomendación.'},
+            en:{ok:'✓ Correct! Should = advice.',err:'✗ Should = advice/recommendation.'}},
+          {type:'fill',q:'___ you pass me the salt, please?',ans:'Could',alts:['could','Would','would'],
+            es:{ok:'✓ Perfecto. Could/Would = petición educada.',err:'✗ Petición educada: Could you... / Would you...'},
+            en:{ok:'✓ Perfect! Could/Would = polite request.',err:'✗ Polite request: Could you... / Would you...'}},
+          {type:'mcq',q:'___ I use your phone? Mine is dead.',opts:['Should','Must','May','Would'],ans:2,
+            es:{ok:'✓ Correcto. May = pedir permiso educadamente.',err:'✗ May = pedir permiso formal: May I use...'},
+            en:{ok:'✓ Correct! May = asking permission politely.',err:'✗ May = polite permission request: May I use...'}}
+        ]
+      },
+      B1:{
+        es:{explain:'Modales de probabilidad:<br><br>• <strong>must</strong> → deducción lógica: <em>She must be tired.</em> (seguro)<br>• <strong>might/may</strong> → posibilidad: <em>It might rain.</em> (50%)<br>• <strong>can\'t</strong> → imposibilidad lógica: <em>He can\'t be home.</em><br><br>Regla: estos no expresan futuro sino deducción sobre el presente.'},
+        en:{explain:'Modals of probability:<br><br>• <strong>must</strong> → logical deduction: <em>She must be tired.</em> (certain)<br>• <strong>might/may</strong> → possibility: <em>It might rain.</em> (50%)<br>• <strong>can\'t</strong> → logical impossibility: <em>He can\'t be home.</em><br><br>Note: these express deduction about the present, not future.'},
+        exercises:[
+          {type:'mcq',q:'She hasn\'t eaten all day. She ___ be hungry.',opts:['can\'t','might','must','should'],ans:2,
+            es:{ok:'✓ Correcto. Must = deducción lógica casi segura.',err:'✗ Must = deducción lógica: she must be hungry (es casi seguro).'},
+            en:{ok:'✓ Correct! Must = near-certain logical deduction.',err:'✗ Must = logical deduction: she must be hungry (near certain).'}},
+          {type:'fill',q:'He ___ be at home — his car isn\'t here.',ans:"can't",alts:['cannot'],
+            es:{ok:"✓ Perfecto. Can't = deducción imposible.",err:"✗ Imposibilidad lógica: can't be home."},
+            en:{ok:"✓ Perfect! Can't = logical impossibility.",err:"✗ Logical impossibility: can't be home."}},
+          {type:'mcq',q:'Take an umbrella — it ___ rain later.',opts:['must','can\'t','might','should'],ans:2,
+            es:{ok:'✓ Correcto. Might = posibilidad (no es seguro).',err:'✗ Posibilidad incierta: might rain.'},
+            en:{ok:'✓ Correct! Might = possibility (not certain).',err:'✗ Uncertain possibility: might rain.'}}
+        ]
+      },
+      B2:{
+        es:{explain:'Modales perfectos (sobre el pasado):<br><br>• <strong>must have + participio</strong>: deducción pasada<br>  <em>She must have left already.</em><br>• <strong>might have + participio</strong>: posibilidad pasada<br>  <em>He might have missed the train.</em><br>• <strong>should have + participio</strong>: crítica / arrepentimiento<br>  <em>You should have called me.</em>'},
+        en:{explain:'Perfect modals (about the past):<br><br>• <strong>must have + participle</strong>: past deduction<br>  <em>She must have left already.</em><br>• <strong>might have + participle</strong>: past possibility<br>  <em>He might have missed the train.</em><br>• <strong>should have + participle</strong>: criticism / regret<br>  <em>You should have called me.</em>'},
+        exercises:[
+          {type:'mcq',q:'She isn\'t here. She ___ left early.',opts:['must have','should','might','can\'t'],ans:0,
+            es:{ok:'✓ Correcto. Must have + participio = deducción sobre el pasado.',err:'✗ Deducción pasada: must have left.'},
+            en:{ok:'✓ Correct! Must have + participle = past deduction.',err:'✗ Past deduction: must have left.'}},
+          {type:'fill',q:'You ___ (should/call) me. I was worried.',ans:'should have called',alts:["should've called"],
+            es:{ok:'✓ Perfecto. Should have called = crítica / arrepentimiento.',err:'✗ Crítica sobre el pasado: should have called.'},
+            en:{ok:'✓ Perfect! Should have called = criticism/regret.',err:'✗ Past criticism/regret: should have called.'}},
+          {type:'mcq',q:'I\'m not sure, but he ___ taken a wrong turn.',opts:['must have','should have','might have','can\'t have'],ans:2,
+            es:{ok:'✓ Correcto. Might have = posibilidad en el pasado.',err:'✗ Posibilidad pasada: might have taken.'},
+            en:{ok:'✓ Correct! Might have = past possibility.',err:'✗ Past possibility: might have taken.'}}
+        ]
+      },
+      C1:{
+        es:{explain:'Matices avanzados de los modales:<br><br>• <strong>need not</strong> = don\'t have to (sin obligación)<br>  <em>You needn\'t worry.</em><br>• <strong>dare</strong> = tener el coraje de<br>  <em>She dared not speak.</em><br>• <strong>would rather</strong> = preferir<br>  <em>I\'d rather stay home.</em><br>• <strong>had better</strong> = advertencia / consejo fuerte<br>  <em>You\'d better hurry or you\'ll miss it.</em>'},
+        en:{explain:'Advanced modal nuances:<br><br>• <strong>need not</strong> = don\'t have to (no obligation)<br>  <em>You needn\'t worry.</em><br>• <strong>dare</strong> = to have the courage to<br>  <em>She dared not speak.</em><br>• <strong>would rather</strong> = to prefer<br>  <em>I\'d rather stay home.</em><br>• <strong>had better</strong> = strong advice / warning<br>  <em>You\'d better hurry or you\'ll miss it.</em>'},
+        exercises:[
+          {type:'mcq',q:'You ___ better leave now or you\'ll miss your train.',opts:['should','had','would','must'],ans:1,
+            es:{ok:'✓ Correcto. Had better = advertencia fuerte.',err:'✗ Had better = advertencia: You\'d better leave.'},
+            en:{ok:'✓ Correct! Had better = strong warning.',err:"✗ Had better = warning: You'd better leave."}},
+          {type:'fill',q:'I\'d rather ___ (stay) home than go to the party.',ans:'stay',
+            es:{ok:"✓ Perfecto. Would rather + verbo base (sin to).",err:"✗ Would rather + verbo base (sin to): I'd rather stay."},
+            en:{ok:"✓ Perfect! Would rather + base verb (no 'to').",err:"✗ Would rather + base verb (no 'to'): I'd rather stay."}},
+          {type:'mcq',q:'You ___ worry about it. Everything is fine.',opts:['mustn\'t','needn\'t','shouldn\'t have','can\'t'],ans:1,
+            es:{ok:'✓ Correcto. Needn\'t = no es necesario (sin obligación).',err:'✗ Needn\'t = no es necesario. Mustn\'t = está prohibido.'},
+            en:{ok:"✓ Correct! Needn't = no need to (no obligation).",err:"✗ Needn't = no need to. Mustn't = it's forbidden."}}
+        ]
+      }
+    }
+  }
+];
+
+var VOCAB = [
+  {
+    id:'daily', icon:'ti-sun',
+    es:{name:'Vida Diaria'}, en:{name:'Daily Life'},
+    levels:{
+      A1:[
+        {w:'happy',ph:'/ˈhæp.i/',es:'feliz',en:'feeling pleasure and joy',ex:'I am happy today.'},
+        {w:'tired',ph:'/ˈtaɪ.ərd/',es:'cansado',en:'needing rest or sleep',ex:'She is very tired after work.'},
+        {w:'hungry',ph:'/ˈhʌŋ.ɡri/',es:'hambriento',en:'wanting food',ex:'Are you hungry? Let\'s eat!'},
+        {w:'busy',ph:'/ˈbɪz.i/',es:'ocupado',en:'having a lot to do',ex:'Sorry, I\'m very busy right now.'},
+        {w:'ready',ph:'/ˈred.i/',es:'listo/preparado',en:'prepared for something',ex:'Are you ready to go?'}
+      ],
+      A2:[
+        {w:'routine',ph:'/ruːˈtiːn/',es:'rutina — actividades regulares',en:'a regular set of activities',ex:'My morning routine starts with coffee.'},
+        {w:'schedule',ph:'/ˈskedʒ.uːl/',es:'horario',en:'a plan showing when things happen',ex:'My schedule is very busy this week.'},
+        {w:'commute',ph:'/kəˈmjuːt/',es:'viaje al trabajo',en:'the trip from home to work',ex:'My daily commute takes 45 minutes.'},
+        {w:'errand',ph:'/ˈer.ənd/',es:'diligencia/mandado',en:'a short trip to do a task',ex:'I need to run some errands this afternoon.'},
+        {w:'chores',ph:'/tʃɔːrz/',es:'tareas del hogar',en:'regular household tasks',ex:'I do my chores on Saturday mornings.'}
+      ],
+      B1:[
+        {w:'exhausted',ph:'/ɪɡˈzɔːs.tɪd/',es:'agotado — muy muy cansado',en:'extremely tired',ex:'After the marathon, she was completely exhausted.'},
+        {w:'overwhelmed',ph:'/ˌoʊ.vərˈwelmd/',es:'abrumado — con demasiado',en:'having too much to deal with',ex:'I feel overwhelmed with all these tasks.'},
+        {w:'budget',ph:'/ˈbʌdʒ.ɪt/',es:'presupuesto',en:'the money available to spend',ex:'We need to stick to our monthly budget.'},
+        {w:'deadline',ph:'/ˈded.laɪn/',es:'fecha límite',en:'the latest time to finish something',ex:'The deadline for this project is Friday.'},
+        {w:'procrastinate',ph:'/prəˈkræs.tɪ.neɪt/',es:'procrastinar — dejar para después',en:'to delay doing things unnecessarily',ex:'Stop procrastinating and start studying!'}
+      ],
+      B2:[
+        {w:'resilience',ph:'/rɪˈzɪl.i.əns/',es:'resiliencia — capacidad de recuperarse',en:'ability to recover from difficulties',ex:'Her resilience helped her overcome every obstacle.'},
+        {w:'mundane',ph:'/mʌnˈdeɪn/',es:'mundano — ordinario, sin interés',en:'ordinary and not interesting',ex:'He finds his daily routine mundane and boring.'},
+        {w:'juggle',ph:'/ˈdʒʌɡ.əl/',es:'malabarear — manejar varias cosas a la vez',en:'to manage several things at the same time',ex:'She juggles work, family, and studies every day.'},
+        {w:'streamline',ph:'/ˈstriːm.laɪn/',es:'optimizar — hacer más eficiente',en:'to make more efficient and simple',ex:'We need to streamline our morning routine.'},
+        {w:'holistic',ph:'/hoʊˈlɪs.tɪk/',es:'holístico — que considera el todo',en:'considering the whole, not just parts',ex:'She takes a holistic approach to health and wellbeing.'}
+      ],
+      C1:[
+        {w:'disposition',ph:'/ˌdɪs.pəˈzɪʃ.ən/',es:'disposición/carácter natural de alguien',en:'a person\'s natural tendency or character',ex:'She has a cheerful disposition that brightens any room.'},
+        {w:'meticulous',ph:'/məˈtɪk.jʊ.ləs/',es:'meticuloso — muy cuidadoso y preciso',en:'very careful and precise',ex:'He is meticulous about keeping his workspace organized.'},
+        {w:'ephemeral',ph:'/ɪˈfem.ər.əl/',es:'efímero — que dura poco tiempo',en:'lasting for only a short time',ex:'Social media fame is often ephemeral.'},
+        {w:'pragmatic',ph:'/præɡˈmæt.ɪk/',es:'pragmático — práctico y realista',en:'dealing with things in a practical way',ex:'Let\'s be pragmatic and find a solution that actually works.'},
+        {w:'introspective',ph:'/ˌɪn.trəˈspek.tɪv/',es:'introspectivo — que reflexiona sobre sí mismo',en:'examining your own thoughts and feelings',ex:'She became more introspective after the difficult experience.'}
+      ]
+    }
+  },
+  {
+    id:'work', icon:'ti-briefcase',
+    es:{name:'Trabajo'}, en:{name:'Work & Jobs'},
+    levels:{
+      A1:[
+        {w:'job',ph:'/dʒɒb/',es:'trabajo',en:'work done to earn money',ex:'She has a new job at a school.'},
+        {w:'office',ph:'/ˈɒf.ɪs/',es:'oficina',en:'a room or building where people work',ex:'He works in a big office downtown.'},
+        {w:'boss',ph:'/bɒs/',es:'jefe',en:'the person in charge',ex:'My boss is very friendly.'},
+        {w:'meeting',ph:'/ˈmiː.tɪŋ/',es:'reunión',en:'when a group of people come together',ex:'We have a meeting at 9 AM.'},
+        {w:'salary',ph:'/ˈsæl.ər.i/',es:'salario',en:'the money you earn from work',ex:'Her salary increased this year.'}
+      ],
+      A2:[
+        {w:'colleague',ph:'/ˈkɒl.iːɡ/',es:'colega — compañero de trabajo',en:'a person you work with',ex:'My colleagues are very supportive.'},
+        {w:'promote',ph:'/prəˈmoʊt/',es:'promover/ascender',en:'to give someone a higher position',ex:'She was promoted to team manager.'},
+        {w:'resign',ph:'/rɪˈzaɪn/',es:'renunciar',en:'to leave your job voluntarily',ex:'He resigned to start his own company.'},
+        {w:'hire',ph:'/haɪər/',es:'contratar',en:'to give someone a job',ex:'They hired three new employees last month.'},
+        {w:'overtime',ph:'/ˈoʊ.vər.taɪm/',es:'horas extra',en:'extra hours worked beyond normal schedule',ex:'I worked overtime to finish the project.'}
+      ],
+      B1:[
+        {w:'negotiate',ph:'/nɪˈɡoʊ.ʃi.eɪt/',es:'negociar',en:'to discuss to reach an agreement',ex:'She negotiated a higher salary.'},
+        {w:'delegate',ph:'/ˈdel.ɪ.ɡeɪt/',es:'delegar — asignar tareas a otros',en:'to give tasks to others',ex:'A good manager knows how to delegate.'},
+        {w:'initiative',ph:'/ɪˈnɪʃ.ə.tɪv/',es:'iniciativa — actuar sin que te lo pidan',en:'the ability to act without being told',ex:'She showed great initiative in solving the problem.'},
+        {w:'feedback',ph:'/ˈfiːd.bæk/',es:'retroalimentación — opinión sobre el trabajo',en:'comments about how well someone is doing',ex:'My boss gave me very useful feedback.'},
+        {w:'networking',ph:'/ˈnet.wɜːk.ɪŋ/',es:'hacer contactos profesionales',en:'building professional relationships',ex:'Networking is essential in this industry.'}
+      ],
+      B2:[
+        {w:'leverage',ph:'/ˈlev.ər.ɪdʒ/',es:'aprovechar — usar algo a tu favor',en:'to use something to gain an advantage',ex:'She leveraged her experience to get a better deal.'},
+        {w:'redundant',ph:'/rɪˈdʌn.dənt/',es:'redundante / despedido (UK)',en:'no longer needed; in UK = laid off',ex:'Fifty workers were made redundant when the factory closed.'},
+        {w:'benchmark',ph:'/ˈbentʃ.mɑːrk/',es:'punto de referencia',en:'a standard used for comparison',ex:'This report sets the benchmark for future performance.'},
+        {w:'liability',ph:'/ˌlaɪ.əˈbɪl.ɪ.ti/',es:'responsabilidad/riesgo',en:'something you are responsible for legally',ex:'The company accepted full liability for the accident.'},
+        {w:'stakeholder',ph:'/ˈsteɪk.hoʊl.dər/',es:'parte interesada en una empresa',en:'a person with interest in a company\'s success',ex:'All stakeholders attended the annual meeting.'}
+      ],
+      C1:[
+        {w:'remuneration',ph:'/rɪˌmjuː.nəˈreɪ.ʃən/',es:'remuneración — compensación formal por trabajo',en:'formal word for payment for work',ex:'The remuneration package includes salary and benefits.'},
+        {w:'bureaucracy',ph:'/bjʊəˈrɒk.rə.si/',es:'burocracia — sistema administrativo complejo',en:'a complex system of official rules',ex:'Starting a business here involves a lot of bureaucracy.'},
+        {w:'synergy',ph:'/ˈsɪn.ə.dʒi/',es:'sinergia — efecto conjunto mayor al individual',en:'the combined effect greater than individual parts',ex:'The merger created real synergy between the two teams.'},
+        {w:'complacency',ph:'/kəmˈpleɪ.sən.si/',es:'complacencia — exceso de satisfacción',en:'feeling too satisfied with current success',ex:'After years of success, complacency set in and they lost their edge.'},
+        {w:'precarious',ph:'/prɪˈkeə.ri.əs/',es:'precario — inestable, inseguro',en:'not stable or secure',ex:'Many workers are in precarious employment conditions.'}
+      ]
+    }
+  }
+];
+
+var SPEAKING = [
+  {
+    id:'restaurant', icon:'ti-tools-kitchen-2',
+    es:{name:'En un restaurante'}, en:{name:'At a Restaurant'},
+    levels:{
+      A1:{
+        es:{scenario:'Estás en un restaurante. El mesero llega a tu mesa.',
+          phrases:['What would you like?','I\'d like...','Thank you!'],
+          model:'Waiter: Hello! What would you like?\nYou: Hello! I\'d like a pizza, please.\nWaiter: To drink?\nYou: Water, please. Thank you!',
+          tips:['I\'d like... = quisiera (educado)','Please al final de la oración','Thank you para agradecer']},
+        en:{scenario:'You are at a restaurant. The waiter comes to your table.',
+          phrases:['What would you like?','I\'d like...','Thank you!'],
+          model:'Waiter: Hello! What would you like?\nYou: Hello! I\'d like a pizza, please.\nWaiter: To drink?\nYou: Water, please. Thank you!',
+          tips:['"I\'d like..." is polite (not "I want")','Add "please" at the end','"Thank you" to show gratitude']}
+      },
+      A2:{
+        es:{scenario:'Estás en un restaurante. Ordena, pregunta por ingredientes y pide la cuenta.',
+          phrases:['I\'d like to order...','Does it have...?','Could I have the bill?'],
+          model:'Waiter: Are you ready to order?\nYou: Yes, I\'d like the grilled chicken. Does it have garlic?\nWaiter: No, it doesn\'t.\nYou: Perfect! And could I have a glass of water?\nWaiter: Of course!\n...\nYou: Could I have the bill, please?',
+          tips:['Does it have...? para preguntar ingredientes','Could I have...? para pedir cosas','The bill (UK) / the check (US)']},
+        en:{scenario:'You are at a restaurant. Order, ask about ingredients and ask for the bill.',
+          phrases:['I\'d like to order...','Does it have...?','Could I have the bill?'],
+          model:"Waiter: Are you ready to order?\nYou: Yes, I'd like the grilled chicken. Does it have garlic?\nWaiter: No, it doesn't.\nYou: Perfect! And could I have a glass of water?\nWaiter: Of course!\n...\nYou: Could I have the bill, please?",
+          tips:['"Does it have...?" to ask about ingredients','"Could I have...?" to request things','"The bill" (UK) / "the check" (US)']}
+      },
+      B1:{
+        es:{scenario:'En un restaurante, el plato no está bien preparado. Habla con el mesero con educación.',
+          phrases:['I\'m afraid there\'s a problem...','This isn\'t what I ordered.','Could you please...?'],
+          model:'You: Excuse me, I\'m afraid there\'s a small problem. I ordered the salmon but this is chicken.\nWaiter: I\'m so sorry about that. I\'ll bring the correct dish right away.\nYou: Thank you, I appreciate it.\nWaiter: Again, I apologize for the inconvenience.',
+          tips:['I\'m afraid... para introducir un problema con educación','Use "Excuse me" para llamar al mesero','Avoid being aggressive — stay polite but firm']},
+        en:{scenario:'At a restaurant, there is a problem with your dish. Talk to the waiter politely.',
+          phrases:['I\'m afraid there\'s a problem...','This isn\'t what I ordered.','Could you please...?'],
+          model:"You: Excuse me, I'm afraid there's a small problem. I ordered the salmon but this is chicken.\nWaiter: I'm so sorry about that. I'll bring the correct dish right away.\nYou: Thank you, I appreciate it.\nWaiter: Again, I apologize for the inconvenience.",
+          tips:['"I\'m afraid..." to introduce a problem politely','Use "Excuse me" to get the waiter\'s attention','Stay polite but firm']}
+      },
+      B2:{
+        es:{scenario:'Hacés una reserva en un restaurante por teléfono. Manejá situaciones complejas.',
+          phrases:['I\'d like to make a reservation for...','We have a special dietary requirement.','Could you accommodate...?'],
+          model:'You: Hello, I\'d like to make a reservation for Saturday evening, around 8 PM, for six people.\nStaff: Certainly. May I take your name?\nYou: Yes, it\'s García. Also, one of our guests is vegetarian — would you be able to accommodate that?\nStaff: Absolutely. We have an excellent vegetarian menu.\nYou: Perfect. Could you also arrange a small cake for a birthday surprise?',
+          tips:['Could you accommodate...? para necesidades especiales','Would you be able to...? (más formal que can you)','Anticipá necesidades especiales al reservar']},
+        en:{scenario:'You are making a restaurant reservation by phone and managing a complex situation.',
+          phrases:['I\'d like to make a reservation for...','We have a special dietary requirement.','Could you accommodate...?'],
+          model:"You: Hello, I'd like to make a reservation for Saturday evening, around 8 PM, for six people.\nStaff: Certainly. May I take your name?\nYou: Yes, it's García. Also, one of our guests is vegetarian — would you be able to accommodate that?\nStaff: Absolutely. We have an excellent vegetarian menu.\nYou: Perfect. Could you also arrange a small cake for a birthday surprise?",
+          tips:['"Could you accommodate...?" for special needs','"Would you be able to...?" (more formal than "can you")','Anticipate special needs when booking']}
+      },
+      C1:{
+        es:{scenario:'Sos crítico gastronómico y describís una experiencia culinaria con lenguaje sofisticado.',
+          phrases:['The dish was exquisitely presented...','The flavours were remarkably well-balanced.','One might argue that...'],
+          model:'The tasting menu at this establishment proved to be an extraordinary culinary journey. The amuse-bouche — a delicate beetroot foam with goat\'s cheese — set the tone beautifully. The main course, a pan-seared duck breast with cherry reduction, was exquisitely presented, though one might argue the portion size was somewhat modest for the price point. The sommelier\'s wine pairing was impeccable throughout.',
+          tips:['Usá adverbios sofisticados: exquisitely, remarkably, impeccably','One might argue that... para dar opinión con matiz','Passive voice para sonar más formal y objetivo']},
+        en:{scenario:'You are a food critic describing a dining experience with sophisticated language.',
+          phrases:['The dish was exquisitely presented...','The flavours were remarkably well-balanced.','One might argue that...'],
+          model:"The tasting menu at this establishment proved to be an extraordinary culinary journey. The amuse-bouche — a delicate beetroot foam with goat's cheese — set the tone beautifully. The main course, a pan-seared duck breast with cherry reduction, was exquisitely presented, though one might argue the portion size was somewhat modest for the price point. The sommelier's wine pairing was impeccable throughout.",
+          tips:['Use sophisticated adverbs: exquisitely, remarkably, impeccably','"One might argue that..." to give nuanced opinions','Use passive voice for a more formal, objective tone']}
+      }
+    }
+  },
+  {
+    id:'interview', icon:'ti-building',
+    es:{name:'Entrevista de trabajo'}, en:{name:'Job Interview'},
+    levels:{
+      A1:{
+        es:{scenario:'Responde preguntas básicas sobre ti mismo en inglés.',
+          phrases:['My name is...','I am from...','I like...'],
+          model:'Interviewer: Tell me about yourself.\nYou: My name is María. I am from Uruguay. I am 25 years old. I like working with people. I am a student.',
+          tips:['My name is... (no "I am called")','I am from + país','I like + verbo+ing']},
+        en:{scenario:'Answer basic questions about yourself in English.',
+          phrases:['My name is...','I am from...','I like...'],
+          model:'Interviewer: Tell me about yourself.\nYou: My name is María. I am from Uruguay. I am 25 years old. I like working with people. I am a student.',
+          tips:['Use "My name is..." (not "I am called")','I am from + country','I like + verb+ing']}
+      },
+      A2:{
+        es:{scenario:'Una entrevista de trabajo simple. Responde sobre tu experiencia y habilidades.',
+          phrases:['I have experience in...','I can...','I worked at...'],
+          model:'Interviewer: Do you have experience?\nYou: Yes, I worked at a supermarket for two years. I can use a computer and I speak a little English.\nInterviewer: Why do you want this job?\nYou: Because I like customer service and I want to learn more.',
+          tips:['I worked at + empresa (pasado simple)','I can + verbo para habilidades','I want to + verbo para objetivos']},
+        en:{scenario:'A simple job interview. Answer questions about your experience and skills.',
+          phrases:['I have experience in...','I can...','I worked at...'],
+          model:"Interviewer: Do you have experience?\nYou: Yes, I worked at a supermarket for two years. I can use a computer and I speak a little English.\nInterviewer: Why do you want this job?\nYou: Because I like customer service and I want to learn more.",
+          tips:['I worked at + company (past simple)','I can + verb for abilities','I want to + verb for goals']}
+      },
+      B1:{
+        es:{scenario:'Entrevista de trabajo completa. Usá respuestas estructuradas con ejemplos.',
+          phrases:['I\'m a professional with X years of experience...','One of my strengths is...','For example, in my previous job...'],
+          model:'Interviewer: Tell me about yourself.\nYou: I\'m a marketing professional with 3 years of experience. I\'m passionate about digital marketing and have led several successful campaigns.\nInterviewer: What are your strengths?\nYou: I\'m very organized and work well under pressure. For example, in my last job I managed a campaign with a tight deadline and we exceeded our targets by 20%.',
+          tips:['Estructura STAR: Situation, Task, Action, Result','For example... para dar evidencia concreta','Avoid vague answers — use numbers and results']},
+        en:{scenario:'A full job interview. Use structured answers with specific examples.',
+          phrases:['I\'m a professional with X years of experience...','One of my strengths is...','For example, in my previous job...'],
+          model:"Interviewer: Tell me about yourself.\nYou: I'm a marketing professional with 3 years of experience. I'm passionate about digital marketing and have led several successful campaigns.\nInterviewer: What are your strengths?\nYou: I'm very organized and work well under pressure. For example, in my last job I managed a campaign with a tight deadline and we exceeded our targets by 20%.",
+          tips:['Use the STAR method: Situation, Task, Action, Result','"For example..." to give concrete evidence','Avoid vague answers — use numbers and results']}
+      },
+      B2:{
+        es:{scenario:'Entrevista para un cargo senior. Negociá salario y mostrá liderazgo.',
+          phrases:['Based on my research and experience, I\'d expect...','I\'m looking for a package that reflects...','My leadership approach involves...'],
+          model:'Interviewer: What are your salary expectations?\nYou: Based on my research and my 7 years of experience in this field, I\'d expect something in the range of $X to $Y. That said, I\'m also interested in the overall package — growth opportunities, flexibility, and the team culture matter a great deal to me.\nInterviewer: How would you describe your leadership style?\nYou: I believe in collaborative leadership. I set clear expectations, trust my team\'s expertise, and create an environment where people feel comfortable sharing ideas.',
+          tips:['Negociá salario con datos concretos y investigación previa','Muestra interés más allá del salario','Leadership style: collaborative, democratic, transformational']},
+        en:{scenario:'An interview for a senior position. Negotiate salary and demonstrate leadership.',
+          phrases:['Based on my research and experience, I\'d expect...','I\'m looking for a package that reflects...','My leadership approach involves...'],
+          model:"Interviewer: What are your salary expectations?\nYou: Based on my research and my 7 years of experience, I'd expect something in the range of $X to $Y. That said, I'm also interested in the overall package — growth opportunities, flexibility, and team culture matter a great deal.\nInterviewer: How would you describe your leadership style?\nYou: I believe in collaborative leadership. I set clear expectations, trust my team's expertise, and create an environment where people feel comfortable sharing ideas.",
+          tips:['Back salary expectations with research and data','Show interest beyond just salary','Leadership styles: collaborative, democratic, transformational']}
+      },
+      C1:{
+        es:{scenario:'Entrevista para ejecutivo senior. Usá lenguaje sofisticado y estratégico.',
+          phrases:['My overarching vision for this role would be...','I\'d seek to leverage...','The strategic imperative here is...'],
+          model:"Interviewer: What would your priorities be in your first 90 days?\nYou: My immediate focus would be on a thorough stakeholder mapping and an honest assessment of where we stand strategically. I'd be listening far more than talking in those early weeks — you can't make sound decisions without a deep understanding of the organisation's culture, capabilities, and constraints. By day 90, I'd aim to have a clear picture of our competitive positioning and the two or three levers that will drive the most meaningful change.",
+          tips:['Usá vocabulario estratégico: stakeholders, leverage, positioning','I\'d be + -ing para planes tentatives (más humilde)','Mostrá pensamiento sistémico, no solo táctico']},
+        en:{scenario:'An executive-level interview. Use sophisticated and strategic language.',
+          phrases:['My overarching vision for this role would be...','I\'d seek to leverage...','The strategic imperative here is...'],
+          model:"Interviewer: What would your priorities be in your first 90 days?\nYou: My immediate focus would be on a thorough stakeholder mapping and an honest assessment of where we stand strategically. I'd be listening far more than talking in those early weeks — you can't make sound decisions without a deep understanding of the organisation's culture, capabilities, and constraints. By day 90, I'd aim to have a clear picture of our competitive positioning and the two or three levers that will drive the most meaningful change.",
+          tips:['Use strategic vocabulary: stakeholders, leverage, positioning','"I\'d be + -ing" for tentative plans (sounds humble and considered)','Show systemic thinking, not just tactical responses']}
+      }
+    }
+  }
+];
+
+var TEST_QUESTIONS = [
+  {q:'She ___ to school every day.',opts:['go','goes','is going','went'],ans:1},
+  {q:'I ___ my keys. I can\'t find them!',opts:['lose','lost','have lost','am losing'],ans:2},
+  {q:'If I ___ more time, I would learn guitar.',opts:['have','had','will have','would have'],ans:1},
+  {q:'She\'s been working here ___ 2019.',opts:['for','since','during','from'],ans:1},
+  {q:'"Exhausted" means:',opts:['Very hungry','Extremely tired','Very excited','Quite bored'],ans:1},
+  {q:'You ___ wear a seatbelt. It\'s the law.',opts:['should','might','must','could'],ans:2},
+  {q:'By next year, she ___ her degree.',opts:['will finish','will have finished','finishes','would finish'],ans:1},
+  {q:'The meeting was ___ until next week.',opts:['put off','put on','put up','put in'],ans:0},
+  {q:'Which is correct?',opts:['Yesterday I have seen a movie.','Yesterday I saw a movie.','Yesterday I see a movie.','Yesterday I was see a movie.'],ans:1},
+  {q:'If she had studied harder, she ___ now.',opts:['would pass','will pass','would have passed','would be a doctor'],ans:3}
+];
+
+var TEST_LEVELS = [
+  {min:0,max:2,level:'A1',es:'Principiante. Trabajarás con vocabulario básico y estructuras simples.',en:'Beginner. You will work with basic vocabulary and simple structures.'},
+  {min:3,max:4,level:'A2',es:'Básico. Manejas lo esencial. Vamos a desarrollar tu confianza.',en:'Elementary. You handle the basics. Let\'s build your confidence.'},
+  {min:5,max:6,level:'B1',es:'Intermedio. Te comunicás bien. Ahora vamos a pulir los detalles.',en:'Intermediate. You communicate well. Now let\'s polish the details.'},
+  {min:7,max:8,level:'B2',es:'Avanzado-Intermedio. Muy buen dominio. Te desafiamos con estructuras complejas.',en:'Upper-Intermediate. Very good command. Let\'s challenge you with complex structures.'},
+  {min:9,max:10,level:'C1',es:'Avanzado. Excelente dominio del inglés. Contenido de alto nivel.',en:'Advanced. Excellent command of English. High-level content awaits.'}
+];
+
+/* ═══════════════════════ STATE ═══════════════════════ */
+var lang = 'es';
+var userLevel = null;
+var xp = 0;
+var stats = {exercises:0, correct:0};
+var testState = {active:false, answers:[], q:0};
+
+var XP_PER_CORRECT = 10;
+var XP_PER_WRONG = 2;
+var LEVEL_UP_XP = [100, 150, 200, 250]; // XP needed to go from A1→A2, A2→B1, etc.
+
+function saveState() {
+  try { localStorage.setItem('et2',JSON.stringify({level:userLevel,xp:xp,stats:stats,lang:lang})); } catch(e){}
+}
+function loadState() {
+  try {
+    var s = JSON.parse(localStorage.getItem('et2')||'null');
+    if (s) { userLevel=s.level; xp=s.xp||0; stats=s.stats||{exercises:0,correct:0}; lang=s.lang||'es'; }
+  } catch(e){}
+}
+
+/* ═══════════════════════ UI TEXT ═══════════════════════ */
+var UI = {
+  es:{menu:'Menú',home:'Inicio',grammar:'Gramática',vocab:'Vocabulario',speaking:'Speaking',test:'Test',progress:'Progreso',
+    back:'← Volver',check:'Verificar',next:'Siguiente →',flip:'Clic para ver definición',
+    'your-answer':'Escribe tu respuesta en inglés:','show-model':'Ver respuesta modelo','model':'Respuesta modelo:','tips':'Consejos:',
+    'st-ex':'Ejercicios','st-ok':'Correctos','st-pct':'Precisión',
+    'home-title':'¡Bienvenida a English Tutor!',
+    'home-sub':'Hacé el test para conocer tu nivel. Los ejercicios se adaptan automáticamente.',
+    'grammar-title':'Gramática','grammar-sub':'Elige un tema:',
+    'vocab-title':'Vocabulario','vocab-sub':'Elige una categoría:',
+    'speaking-title':'Speaking','speaking-sub':'Elige una situación:',
+    'prog-xp-title':'Experiencia','prog-title':'Progreso por Tema',
+    'xp-next':'XP para subir de nivel',
+    'lvl-up':'¡Subiste de nivel!','exercise':'Ejercicio','of':'de',
+    'no-level':'Hacé el test primero para ver contenido de tu nivel.',
+    'test-title':'Test de Nivel','test-intro':'10 preguntas de opción múltiple. Al final verás tu nivel asignado.',
+    'test-start':'Comenzar test','test-next':'Siguiente →','test-finish':'Ver resultados',
+    'question':'Pregunta','correct-ans':'Respuesta correcta:',
+    'retry':'Repetir test','go-practice':'Ir a practicar',
+    'results':'Resultados','your-level':'Tu nivel','correct-q':'Correctas',
+    'vocab-practice':'Practicá usando estas palabras en oraciones propias.'},
+  en:{menu:'Menu',home:'Home',grammar:'Grammar',vocab:'Vocabulary',speaking:'Speaking',test:'Test',progress:'Progress',
+    back:'← Back',check:'Check',next:'Next →',flip:'Click to see definition',
+    'your-answer':'Write your answer in English:','show-model':'Show model answer','model':'Model answer:','tips':'Useful tips:',
+    'st-ex':'Exercises','st-ok':'Correct','st-pct':'Accuracy',
+    'home-title':'Welcome to English Tutor!',
+    'home-sub':'Take the test to find your level. Exercises adapt automatically.',
+    'grammar-title':'Grammar','grammar-sub':'Choose a topic:',
+    'vocab-title':'Vocabulary','vocab-sub':'Choose a category:',
+    'speaking-title':'Speaking','speaking-sub':'Choose a situation:',
+    'prog-xp-title':'Experience','prog-title':'Topic Progress',
+    'xp-next':'XP to next level',
+    'lvl-up':'Level up!','exercise':'Exercise','of':'of',
+    'no-level':'Take the placement test first to see content for your level.',
+    'test-title':'Placement Test','test-intro':'10 multiple choice questions. At the end you will see your assigned level.',
+    'test-start':'Start test','test-next':'Next →','test-finish':'See results',
+    'question':'Question','correct-ans':'Correct answer:',
+    'retry':'Retry test','go-practice':'Start practising',
+    'results':'Results','your-level':'Your level','correct-q':'Correct',
+    'vocab-practice':'Practise using these words in your own sentences.'}
+};
+function T(k){return UI[lang][k]||UI.es[k]||k;}
+
+/* ═══════════════════════ LANG ═══════════════════════ */
+function setLang(l) {
+  lang=l;
+  document.getElementById('btn-es').classList.toggle('active',l==='es');
+  document.getElementById('btn-en').classList.toggle('active',l==='en');
+  applyUI();
+  buildHomeGrid();
+  buildGrammarGrid();
+  buildVocabGrid();
+  buildSpeakingGrid();
+  updateProgressPanel();
+  saveState();
+}
+
+function applyUI() {
+  var map = {
+    'lbl-menu':'menu','lbl-home':'home','lbl-grammar':'grammar','lbl-vocab':'vocab',
+    'lbl-speaking':'speaking','lbl-test':'test','lbl-progress':'progress',
+    'home-title':'home-title','home-sub':'home-sub',
+    'grammar-title':'grammar-title','grammar-sub':'grammar-sub',
+    'vocab-title':'vocab-title','vocab-sub':'vocab-sub',
+    'speaking-title':'speaking-title','speaking-sub':'speaking-sub',
+    'lbl-st-ex':'st-ex','lbl-st-ok':'st-ok','lbl-st-pct':'st-pct',
+    'prog-xp-title':'prog-xp-title','prog-title':'prog-title'
+  };
+  Object.keys(map).forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.textContent=T(map[id]);
+  });
+  updateLevelBadge();
+}
+
+/* ═══════════════════════ LEVEL ═══════════════════════ */
+function updateLevelBadge() {
+  var badge = document.getElementById('level-badge');
+  badge.textContent = userLevel || '—';
+  var banner = document.getElementById('level-banner');
+  var bannerLvl = document.getElementById('banner-level');
+  var bannerDesc = document.getElementById('banner-desc');
+  if (userLevel) {
+    bannerLvl.textContent = userLevel + ' — ' + (LEVEL_NAMES[lang]||LEVEL_NAMES.es)[userLevel];
+    bannerDesc.textContent = lang==='es' ? 'Nivel actual' : 'Current level';
+  } else {
+    bannerLvl.textContent = '—';
+    bannerDesc.textContent = lang==='es' ? 'Hacé el test para conocer tu nivel' : 'Take the test to find your level';
+  }
+}
+
+function getEffectiveLevel(requiredLevel) {
+  if (!userLevel) return null;
+  var ui = LEVELS.indexOf(userLevel);
+  var ri = LEVELS.indexOf(requiredLevel);
+  return ui >= ri ? requiredLevel : null;
+}
+
+function addXP(amount, correct) {
+  xp += amount;
+  stats.exercises++;
+  if (correct) stats.correct++;
+  checkLevelUp();
+  updateXPBar();
+  updateStatsDisplay();
+  saveState();
+}
+
+function checkLevelUp() {
+  if (!userLevel) return;
+  var idx = LEVELS.indexOf(userLevel);
+  if (idx >= LEVELS.length-1) return;
+  var needed = LEVEL_UP_XP[idx];
+  var accumulated = xp - Object.values(LEVEL_XP)[idx];
+  // simpler: just accumulate total XP and map to level thresholds
+  var totalThresholds = [0,100,250,450,700];
+  var newIdx = 0;
+  for (var i=0; i<totalThresholds.length; i++) {
+    if (xp >= totalThresholds[i]) newIdx = i;
+  }
+  var newLevel = LEVELS[newIdx];
+  if (newLevel !== userLevel && LEVELS.indexOf(newLevel) > LEVELS.indexOf(userLevel)) {
+    userLevel = newLevel;
+    showLevelUpBanner(newLevel);
+    updateLevelBadge();
+    buildGrammarGrid();
+    buildVocabGrid();
+    buildSpeakingGrid();
+  }
+}
+
+function showLevelUpBanner(level) {
+  var div = document.createElement('div');
+  div.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:.75rem 1.5rem;border-radius:12px;font-family:Fraunces,serif;font-size:1.1rem;font-weight:300;z-index:999;animation:fadeIn .3s ease;box-shadow:0 4px 20px rgba(0,0,0,.2);';
+  div.textContent = '🎉 ' + T('lvl-up') + ' ' + level + '!';
+  document.body.appendChild(div);
+  setTimeout(function(){div.remove();},3000);
+}
+
+function updateXPBar() {
+  var totalThresholds = [0,100,250,450,700,999];
+  var idx = LEVELS.indexOf(userLevel||'A1');
+  var cur = totalThresholds[idx];
+  var next = totalThresholds[idx+1]||999;
+  var pct = Math.min(100, Math.round((xp-cur)/(next-cur)*100));
+  document.getElementById('xp-bar').style.width=pct+'%';
+  document.getElementById('xp-cur').textContent=xp+' XP';
+  if (idx < LEVELS.length-1) {
+    document.getElementById('xp-next').textContent=(next-xp)+' XP '+T('xp-next');
+  } else {
+    document.getElementById('xp-next').textContent=lang==='es'?'Nivel máximo alcanzado 🎓':'Maximum level reached 🎓';
+  }
+}
+
+function updateStatsDisplay() {
+  document.getElementById('st-ex').textContent=stats.exercises;
+  document.getElementById('st-ok').textContent=stats.correct;
+  var pct=stats.exercises>0?Math.round(stats.correct/stats.exercises*100):0;
+  document.getElementById('st-pct').textContent=pct+'%';
+}
+
+/* ═══════════════════════ TABS ═══════════════════════ */
+function switchTab(tab) {
+  ['home','grammar','vocab','speaking','test','progress'].forEach(function(t){
+    document.getElementById('panel-'+t).classList.toggle('active',t===tab);
+    document.getElementById('tab-'+t).classList.toggle('active',t===tab);
+  });
+  if (tab==='progress') updateProgressPanel();
+}
+
+/* ═══════════════════════ HOME ═══════════════════════ */
+function buildHomeGrid() {
+  var el=document.getElementById('home-grid');
+  var items=[
+    {icon:'ti-clipboard-check',key:'test',tab:'test',action:function(){switchTab('test');initTest();}},
+    {icon:'ti-pencil',key:'grammar',tab:'grammar',action:function(){switchTab('grammar');}},
+    {icon:'ti-book',key:'vocab',tab:'vocab',action:function(){switchTab('vocab');}},
+    {icon:'ti-microphone',key:'speaking',tab:'speaking',action:function(){switchTab('speaking');}}
+  ];
+  el.innerHTML='';
+  items.forEach(function(item){
+    var btn=document.createElement('button');
+    btn.className='topic-btn';
+    btn.innerHTML='<i class="ti '+item.icon+'"></i> '+T(item.key);
+    btn.addEventListener('click',item.action);
+    el.appendChild(btn);
+  });
+  var info=document.getElementById('home-level-info');
+  if (userLevel) {
+    info.innerHTML='<div class="feedback-box ok">'+
+      (lang==='es'?'Tu nivel actual: ':'Your current level: ')+'<strong>'+userLevel+' — '+(LEVEL_NAMES[lang]||LEVEL_NAMES.es)[userLevel]+'</strong><br>'+
+      (lang==='es'?'XP acumulado: ':'Accumulated XP: ')+'<strong>'+xp+' XP</strong></div>';
+  } else {
+    info.innerHTML='<div class="feedback-box warn">'+(lang==='es'?'👉 Hacé el test de nivel primero para desbloquear contenido adaptado a ti.':'👉 Take the placement test first to unlock content adapted to your level.')+'</div>';
+  }
+}
+
+/* ═══════════════════════ GRAMMAR ═══════════════════════ */
+function buildGrammarGrid() {
+  var el=document.getElementById('grammar-topic-grid');
+  el.innerHTML='';
+  GRAMMAR.forEach(function(g){
+    var btn=document.createElement('button');
+    btn.className='topic-btn';
+    var d=lang==='en'?g.en:g.es;
+    var lvlInfo = userLevel ? ' <span style="font-size:.68rem;opacity:.6;">('+userLevel+')</span>' : '';
+    btn.innerHTML='<i class="ti '+g.icon+'"></i> '+d.name+lvlInfo;
+    btn.addEventListener('click',function(){showGrammarLesson(g);});
+    el.appendChild(btn);
+  });
+}
+
+function showGrammarLesson(g) {
+  if (!userLevel) {
+    showNoLevelMessage('grammar-lesson','grammar-menu');
+    return;
+  }
+  var levelData = g.levels[userLevel];
+  if (!levelData) levelData = g.levels['A1'];
+  document.getElementById('grammar-menu').style.display='none';
+  var container=document.getElementById('grammar-lesson');
+  container.style.display='block';
+  var explain = lang==='en' ? levelData.en.explain : levelData.es.explain;
+  var name = lang==='en' ? g.en.name : g.es.name;
+  var exIdx=0;
+
+  function render() {
+    if (exIdx>=levelData.exercises.length) {
+      container.innerHTML='<div class="card"><h2>'+name+'</h2>'+
+        '<div class="feedback-box ok">'+
+        (lang==='es'?'✓ ¡Completaste todos los ejercicios de nivel '+userLevel+'! +'+XP_PER_CORRECT*levelData.exercises.length+' XP':
+          '✓ You completed all '+userLevel+' exercises! +'+XP_PER_CORRECT*levelData.exercises.length+' XP')+'</div>'+
+        '<button class="btn btn-secondary" id="gb">'+T('back')+'</button></div>';
+      document.getElementById('gb').addEventListener('click',backToMenu.bind(null,'grammar'));
+      return;
+    }
+    var ex=levelData.exercises[exIdx];
+    var exD=lang==='en'?ex.en:ex.es;
+    var html='<div class="card">';
+    if (exIdx===0) {
+      html+='<h2>'+name+'</h2>';
+      html+='<span class="level-tag lv-'+userLevel+'" style="background:var(--accent-light);color:var(--accent);">'+userLevel+'</span>';
+      html+='<div class="feedback-box info" style="margin-bottom:.75rem;">'+explain+'</div>';
+    }
+    html+='<div class="q-counter">'+T('exercise')+' '+(exIdx+1)+' '+T('of')+' '+levelData.exercises.length+'</div>';
+    html+='<div class="prog-wrap"><div class="prog-fill" style="width:'+Math.round(exIdx/levelData.exercises.length*100)+'%"></div></div>';
+    html+='<div class="quiz-q">'+ex.q+'</div>';
+    if (ex.type==='mcq') {
+      html+='<div class="options">';
+      ex.opts.forEach(function(o,i){html+='<button class="opt-btn" data-i="'+i+'">'+o+'</button>';});
+      html+='</div>';
+    } else {
+      html+='<input class="fill-input" type="text" id="fi" placeholder="'+(lang==='es'?'Escribe tu respuesta...':'Write your answer...')+'"/>';
+      html+='<div class="btn-row"><button class="btn btn-primary" id="chk">'+T('check')+'</button></div>';
+    }
+    html+='<div id="fb"></div>';
+    html+='<div class="btn-row" style="margin-top:.5rem;"><button class="btn btn-secondary" id="gb2">'+T('back')+'</button></div>';
+    html+='</div>';
+    container.innerHTML=html;
+    document.getElementById('gb2').addEventListener('click',backToMenu.bind(null,'grammar'));
+
+    if (ex.type==='mcq') {
+      container.querySelectorAll('.opt-btn').forEach(function(btn){
+        btn.addEventListener('click',function(){
+          var i=parseInt(btn.getAttribute('data-i'));
+          var ok=i===ex.ans;
+          addXP(ok?XP_PER_CORRECT:XP_PER_WRONG, ok);
+          container.querySelectorAll('.opt-btn').forEach(function(b,bi){
+            b.disabled=true;
+            if (bi===ex.ans) b.classList.add('reveal');
+            else if (bi===i&&!ok) b.classList.add('wrong');
+          });
+          var fb=document.getElementById('fb');
+          fb.innerHTML='<div class="feedback-box '+(ok?'ok':'err')+'">'+(ok?exD.ok:exD.err)+'</div>';
+          fb.innerHTML+='<button class="btn btn-primary" id="nx">'+T('next')+'</button>';
+          document.getElementById('nx').addEventListener('click',function(){exIdx++;render();});
+        });
+      });
+    } else {
+      function doCheck(){
+        var val=document.getElementById('fi').value.trim().toLowerCase();
+        var ok=val===ex.ans.toLowerCase()||(ex.alts&&ex.alts.some(function(a){return val===a.toLowerCase();}));
+        addXP(ok?XP_PER_CORRECT:XP_PER_WRONG, ok);
+        var fi=document.getElementById('fi');
+        fi.disabled=true; fi.classList.add(ok?'correct':'wrong');
+        var fb=document.getElementById('fb');
+        fb.innerHTML='<div class="feedback-box '+(ok?'ok':'err')+'">'+(ok?exD.ok:exD.err+'<br><em>'+T('correct-ans')+' <strong>'+ex.ans+'</strong></em>')+'</div>';
+        fb.innerHTML+='<button class="btn btn-primary" id="nx">'+T('next')+'</button>';
+        document.getElementById('nx').addEventListener('click',function(){exIdx++;render();});
+      }
+      document.getElementById('chk').addEventListener('click',doCheck);
+      document.getElementById('fi').addEventListener('keydown',function(e){if(e.key==='Enter')doCheck();});
+    }
+  }
+  render();
+}
+
+/* ═══════════════════════ VOCAB ═══════════════════════ */
+function buildVocabGrid() {
+  var el=document.getElementById('vocab-topic-grid');
+  el.innerHTML='';
+  VOCAB.forEach(function(v){
+    var btn=document.createElement('button');
+    btn.className='topic-btn';
+    var d=lang==='en'?v.en:v.es;
+    var lvlInfo = userLevel ? ' <span style="font-size:.68rem;opacity:.6;">('+userLevel+')</span>' : '';
+    btn.innerHTML='<i class="ti '+v.icon+'"></i> '+d.name+lvlInfo;
+    btn.addEventListener('click',function(){showVocabLesson(v);});
+    el.appendChild(btn);
+  });
+}
+
+function showVocabLesson(v) {
+  if (!userLevel) { showNoLevelMessage('vocab-lesson','vocab-menu'); return; }
+  var words = v.levels[userLevel] || v.levels['A1'];
+  var d = lang==='en'?v.en:v.es;
+  document.getElementById('vocab-menu').style.display='none';
+  var container=document.getElementById('vocab-lesson');
+  container.style.display='block';
+  var html='<div class="card"><h2>'+d.name+'</h2>';
+  html+='<span class="level-tag" style="background:var(--accent-light);color:var(--accent);">'+userLevel+'</span>';
+  html+='<p style="font-size:.8rem;color:var(--ink3);margin:.5rem 0 .75rem;">'+T('flip')+'</p>';
+  html+='<div class="vocab-grid">';
+  words.forEach(function(w,i){
+    html+='<div class="vocab-card" id="vc-'+i+'"><div class="vocab-word">'+w.w+'</div>';
+    html+='<div class="vocab-phon">'+w.ph+'</div>';
+    html+='<div class="vocab-def" id="vd-'+i+'" style="display:none;">'+(lang==='en'?w.en:w.es)+'</div>';
+    html+='<div class="vocab-ex" id="ve-'+i+'" style="display:none;">'+w.ex+'</div></div>';
+  });
+  html+='</div>';
+  html+='<div class="feedback-box info">'+T('vocab-practice')+'</div>';
+  html+='<button class="btn btn-secondary" id="vb" style="margin-top:.75rem;">'+T('back')+'</button></div>';
+  container.innerHTML=html;
+  words.forEach(function(w,i){
+    document.getElementById('vc-'+i).addEventListener('click',function(){
+      var f=this.classList.toggle('flipped');
+      document.getElementById('vd-'+i).style.display=f?'':'none';
+      document.getElementById('ve-'+i).style.display=f?'':'none';
+    });
+  });
+  document.getElementById('vb').addEventListener('click',function(){backToMenu('vocab');});
+  addXP(5,true);
+}
+
+/* ═══════════════════════ SPEAKING ═══════════════════════ */
+function buildSpeakingGrid() {
+  var el=document.getElementById('speaking-topic-grid');
+  el.innerHTML='';
+  SPEAKING.forEach(function(s){
+    var btn=document.createElement('button');
+    btn.className='topic-btn';
+    var d=lang==='en'?s.en:s.es;
+    var lvlInfo = userLevel ? ' <span style="font-size:.68rem;opacity:.6;">('+userLevel+')</span>' : '';
+    btn.innerHTML='<i class="ti '+s.icon+'"></i> '+d.name+lvlInfo;
+    btn.addEventListener('click',function(){showSpeakingLesson(s);});
+    el.appendChild(btn);
+  });
+}
+
+function showSpeakingLesson(s) {
+  if (!userLevel) { showNoLevelMessage('speaking-lesson','speaking-menu'); return; }
+  var ld = s.levels[userLevel] || s.levels['A1'];
+  var sd = lang==='en'?s.en:s.es;
+  document.getElementById('speaking-menu').style.display='none';
+  var container=document.getElementById('speaking-lesson');
+  container.style.display='block';
+  var html='<div class="card"><h2>'+sd.name+'</h2>';
+  html+='<span class="level-tag" style="background:var(--accent-light);color:var(--accent);">'+userLevel+'</span>';
+  html+='<div class="scenario-box" style="margin-top:.5rem;">'+ld.scenario+'</div>';
+  html+='<div style="font-size:.8rem;font-weight:500;color:var(--ink2);margin-bottom:.4rem;">'+(lang==='es'?'Frases útiles:':'Useful phrases:')+'</div>';
+  html+='<div class="chip-row">';
+  ld.phrases.forEach(function(p){html+='<div class="chip">'+p+'</div>';});
+  html+='</div>';
+  html+='<label style="font-size:.82rem;font-weight:500;color:var(--ink2);display:block;margin-bottom:.4rem;">'+T('your-answer')+'</label>';
+  html+='<textarea class="textarea-field" id="sa" placeholder="'+(lang==='es'?'Escribe en inglés...':'Write in English...')+'"></textarea>';
+  html+='<div class="btn-row">';
+  html+='<button class="btn btn-primary" id="smb">'+T('show-model')+'</button>';
+  html+='<button class="btn btn-secondary" id="spb">'+T('back')+'</button>';
+  html+='</div>';
+  html+='<div id="model-box" style="display:none;margin-top:.75rem;">';
+  html+='<div style="font-size:.8rem;font-weight:500;color:var(--ink2);margin-bottom:.3rem;">'+T('model')+'</div>';
+  html+='<div class="model-answer"><pre style="font-family:inherit;white-space:pre-wrap;font-size:.83rem;">'+ld.model+'</pre></div>';
+  if (ld.tips&&ld.tips.length) {
+    html+='<div style="font-size:.8rem;font-weight:500;color:var(--ink2);margin:.75rem 0 .3rem;">'+T('tips')+'</div>';
+    html+='<ul style="padding-left:1.1rem;">';
+    ld.tips.forEach(function(t){html+='<li style="font-size:.8rem;color:var(--ink2);margin-bottom:.3rem;">'+t+'</li>';});
+    html+='</ul>';
+  }
+  html+='</div></div>';
+  container.innerHTML=html;
+  document.getElementById('smb').addEventListener('click',function(){
+    document.getElementById('model-box').style.display='block';
+    this.style.display='none';
+    addXP(15,true);
+  });
+  document.getElementById('spb').addEventListener('click',function(){backToMenu('speaking');});
+}
+
+/* ═══════════════════════ TEST ═══════════════════════ */
+function initTest() {
+  testState={active:true,answers:[],q:0};
+  renderTestIntro();
+}
+
+function renderTestIntro() {
+  var c=document.getElementById('test-container');
+  c.innerHTML='<div class="card"><h2>'+T('test-title')+'</h2><p class="sub">'+T('test-intro')+'</p>'+
+    '<button class="btn btn-primary" id="ts">'+T('test-start')+'</button></div>';
+  document.getElementById('ts').addEventListener('click',function(){renderTestQ(0);});
+}
+
+function renderTestQ(idx) {
+  if (idx>=TEST_QUESTIONS.length) { renderTestResults(); return; }
+  var q=TEST_QUESTIONS[idx];
+  var c=document.getElementById('test-container');
+  var pct=Math.round(idx/TEST_QUESTIONS.length*100);
+  var html='<div class="card"><div class="q-counter">'+T('question')+' '+(idx+1)+' '+T('of')+' '+TEST_QUESTIONS.length+'</div>';
+  html+='<div class="prog-wrap"><div class="prog-fill" style="width:'+pct+'%"></div></div>';
+  html+='<div class="quiz-q">'+q.q+'</div><div class="options">';
+  q.opts.forEach(function(o,i){html+='<button class="opt-btn" data-i="'+i+'">'+o+'</button>';});
+  html+='</div><div id="tfb"></div></div>';
+  c.innerHTML=html;
+  c.querySelectorAll('.opt-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var i=parseInt(btn.getAttribute('data-i'));
+      var ok=i===q.ans;
+      testState.answers.push(ok);
+      c.querySelectorAll('.opt-btn').forEach(function(b,bi){
+        b.disabled=true;
+        if(bi===q.ans) b.classList.add('reveal');
+        else if(bi===i&&!ok) b.classList.add('wrong');
+      });
+      var fb=document.getElementById('tfb');
+      fb.innerHTML='<div class="feedback-box '+(ok?'ok':'err')+'">'+(ok?
+        (lang==='es'?'✓ Correcto':'✓ Correct'):
+        (lang==='es'?'✗ Incorrecto — respuesta correcta marcada en verde.':'✗ Incorrect — correct answer marked in green.'))+'</div>';
+      fb.innerHTML+='<button class="btn btn-primary" id="tnx">'+(idx+1<TEST_QUESTIONS.length?T('test-next'):T('test-finish'))+'</button>';
+      document.getElementById('tnx').addEventListener('click',function(){renderTestQ(idx+1);});
+    });
+  });
+}
+
+function renderTestResults() {
+  var score=testState.answers.filter(Boolean).length;
+  var lvl=TEST_LEVELS.find(function(l){return score>=l.min&&score<=l.max;})||TEST_LEVELS[0];
+  var prevLevel = userLevel;
+  userLevel=lvl.level;
+  xp=Object.values(LEVEL_XP)[LEVELS.indexOf(userLevel)];
+  updateLevelBadge();
+  updateXPBar();
+  buildHomeGrid();
+  buildGrammarGrid();
+  buildVocabGrid();
+  buildSpeakingGrid();
+  saveState();
+  var pct=Math.round(score/TEST_QUESTIONS.length*100);
+  var c=document.getElementById('test-container');
+  var desc=lang==='en'?lvl.en:lvl.es;
+  c.innerHTML='<div class="card">'+
+    '<h2>'+T('results')+'</h2>'+
+    '<div style="text-align:center;padding:1rem 0;">'+
+    '<div style="font-family:Fraunces,serif;font-size:3rem;color:var(--accent);font-weight:300;">'+userLevel+'</div>'+
+    '<div style="font-size:.85rem;color:var(--ink2);">'+T('your-level')+'</div>'+
+    '</div>'+
+    '<div style="display:flex;justify-content:center;gap:2rem;margin-bottom:1rem;">'+
+    '<div style="text-align:center;"><div style="font-size:1.4rem;font-weight:500;color:var(--accent);">'+score+'/10</div><div style="font-size:.75rem;color:var(--ink3);">'+T('correct-q')+'</div></div>'+
+    '<div style="text-align:center;"><div style="font-size:1.4rem;font-weight:500;color:var(--accent);">'+pct+'%</div><div style="font-size:.75rem;color:var(--ink3);">Score</div></div>'+
+    '</div>'+
+    '<div class="feedback-box info">'+desc+'</div>'+
+    '<div class="btn-row" style="margin-top:.75rem;">'+
+    '<button class="btn btn-primary" id="rt">'+T('retry')+'</button>'+
+    '<button class="btn btn-secondary" id="gp">'+T('go-practice')+'</button>'+
+    '</div></div>';
+  document.getElementById('rt').addEventListener('click',initTest);
+  document.getElementById('gp').addEventListener('click',function(){switchTab('grammar');});
+}
+
+/* ═══════════════════════ PROGRESS ═══════════════════════ */
+function updateProgressPanel() {
+  updateLevelBadge();
+  updateXPBar();
+  updateStatsDisplay();
+  var detail=document.getElementById('prog-detail');
+  if (!userLevel) {
+    detail.textContent=lang==='es'?'Hacé el test de nivel para ver tu progreso.':'Take the placement test to see your progress.';
+    return;
+  }
+  var levels_done=[];
+  LEVELS.forEach(function(l){
+    var idx=LEVELS.indexOf(l);
+    var ul=LEVELS.indexOf(userLevel);
+    if (idx<=ul) levels_done.push(l);
+  });
+  detail.innerHTML='<div style="margin-bottom:.5rem;font-size:.8rem;font-weight:500;color:var(--ink2);">'+(lang==='es'?'Niveles completados:':'Completed levels:')+'</div>'+
+    levels_done.map(function(l){
+      return '<span class="chip" style="background:var(--accent);color:#fff;margin:3px;">'+l+' ✓</span>';
+    }).join('')+
+    '<div style="margin-top:.75rem;font-size:.8rem;color:var(--ink2);">'+(lang==='es'?'XP total acumulado: ':'Total XP accumulated: ')+'<strong>'+xp+' XP</strong></div>';
+}
+
+/* ═══════════════════════ HELPERS ═══════════════════════ */
+function backToMenu(section) {
+  document.getElementById(section+'-menu').style.display='';
+  document.getElementById(section+'-lesson').style.display='none';
+  document.getElementById(section+'-lesson').innerHTML='';
+}
+
+function showNoLevelMessage(lessonId, menuId) {
+  document.getElementById(menuId).style.display='none';
+  var container=document.getElementById(lessonId);
+  container.style.display='block';
+  container.innerHTML='<div class="card"><div class="feedback-box warn">'+T('no-level')+'</div>'+
+    '<div class="btn-row">'+
+    '<button class="btn btn-primary" id="go-test-btn">'+(lang==='es'?'Ir al test':'Go to test')+'</button>'+
+    '<button class="btn btn-secondary" id="nb">'+T('back')+'</button>'+
+    '</div></div>';
+  document.getElementById('go-test-btn').addEventListener('click',function(){
+    backToMenu(lessonId.replace('-lesson',''));
+    switchTab('test'); initTest();
+  });
+  document.getElementById('nb').addEventListener('click',function(){backToMenu(lessonId.replace('-lesson',''));});
+}
+
+/* ═══════════════════════ INIT ═══════════════════════ */
+document.getElementById('btn-es').addEventListener('click',function(){setLang('es');});
+document.getElementById('btn-en').addEventListener('click',function(){setLang('en');});
+document.getElementById('tab-home').addEventListener('click',function(){switchTab('home');});
+document.getElementById('tab-grammar').addEventListener('click',function(){switchTab('grammar');});
+document.getElementById('tab-vocab').addEventListener('click',function(){switchTab('vocab');});
+document.getElementById('tab-speaking').addEventListener('click',function(){switchTab('speaking');});
+document.getElementById('tab-test').addEventListener('click',function(){switchTab('test');initTest();});
+document.getElementById('tab-progress').addEventListener('click',function(){switchTab('progress');});
+document.getElementById('level-badge').addEventListener('click',function(){switchTab('test');initTest();});
+
+loadState();
+if (lang==='en') {
+  document.getElementById('btn-en').classList.add('active');
+  document.getElementById('btn-es').classList.remove('active');
+}
+applyUI();
+buildHomeGrid();
+buildGrammarGrid();
+buildVocabGrid();
+buildSpeakingGrid();
+updateStatsDisplay();
+updateXPBar();
+initTest();
+
+})();
+</script>
+</body>
+</html>
